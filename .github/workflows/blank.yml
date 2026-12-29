@@ -1,3 +1,77 @@
+# .github/workflows/ci.yml
+# Скриншоты загружаются по ссылкам из SCREENSHOTS при первом запуске.
+# При повторном запуске используются локальные JPEG из assets.
+# Чтобы настроить GitHub App, добавьте APP_ID и PRIVATE в Actions secrets.
+name: CI
+
+'on':
+  schedule:
+    - cron: '0 */4 * * *'
+  workflow_dispatch:
+    inputs:
+      package_only:
+        description: 'Собрать только комплект workflow и материалов'
+        type: boolean
+        default: false
+      sync_metadata:
+        description: 'Обновить описание и темы репозитория'
+        type: boolean
+        default: false
+      rename_repository:
+        description: 'Переименовать репозиторий в REPO_NAME'
+        type: boolean
+        default: false
+      replace_readme:
+        description: 'Заменить существующий README без меток шаблона'
+        type: boolean
+        default: false
+      publish_guide_release:
+        description: 'Опубликовать ZIP руководства в GitHub Releases'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: readme-${{ github.repository_id }}
+  cancel-in-progress: false
+
+env:
+  PROJECT: "Adobe Premiere Pro"
+  REPO_NAME: "Adobe-Premiere-Pro-Video-Editing-Windows"
+  DESCRIPTION: "Practical Windows guide to Premiere Pro editing, timeline workflows, color correction, audio, sequence preview and H.264 video export."
+  TOPICS: "adobe adobe-premiere-pro premiere-pro video-editing video-production post-production timeline editing-workflow color-grading color-correction lumetri-color program-monitor source-monitor video-export h264 motion-graphics audio-mixing video-editor windows user-guide"
+  ARCHIVE_NAME: "Adobe-Premiere-Pro"
+  GUIDE_VERSION: "1.0.0"
+  SCREENSHOTS: |
+    color-workspace.jpg | https://helpx-prod.scene7.com/is/image/HelpxProdLoc/work-in-color-mode-pr-01?fmt=jpeg&qlt=78&wid=1050 | Premiere color workspace | The color workspace shows a sequence preview, grading controls and clips.
+    program-monitor.jpg | https://helpx-prod.scene7.com/is/image/HelpxProd/An-overview-of-the-Program-Monitor-in-Premiere-Pro?fmt=jpeg&qlt=78&wid=1050 | Premiere Program Monitor | Review playback, framing and the current position in your sequence.
+    export.jpg | https://helpx-prod.scene7.com/is/image/HelpxProd/Export-mode-screen-showing-file-name--location--pr?fmt=jpeg&qlt=78&wid=1050 | Premiere export settings | Select a format, preset and output location for your delivery copy.
+  PAGE: |
+    # Adobe Premiere Pro | Professional video editing on Windows
+
+    <p align="center"><b>Professional Windows workflow · Guide v$version</b></p>
+
+    <p align="center"><a href="$release_url"><b>Download Release</b></a></p>
+
+    [Features](#features) · [Quick start](#quick-start) · [Screenshots](#screenshots) · [FAQ](#faq)
+
+    $description
+
+    $cover
+
+    ## Features
+
+    | Feature | What you can do |
+    | --- | --- |
+    | Timeline editing | Arrange and trim footage, use tracks, and review transitions. |
+    | Color grading | Correct exposure and white balance; compare shots for consistency. |
+    | Program Monitor | View the sequence and confirm framing and playback. |
+    | Audio | Adjust clip and track levels for a balanced mix. |
+    | Delivery | Export a video using a codec and settings appropriate to the target platform. |
+
+    ## Quick start
 
     Build a short sequence from footage you own, refine the color, check the program preview and export a separate delivery copy.
 
@@ -56,10 +130,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Restore embedded screenshots and build guide
+      - name: Retrieve screenshots and build guide
         run: |
           python3 -I - <<'PY'
-          import base64, hashlib, os, re, shutil
+          import os, re, shutil
           from html import escape
           from pathlib import Path
           from string import Template
@@ -72,3 +146,242 @@ jobs:
           if not re.fullmatch(r"[0-9]+[.][0-9]+[.][0-9]+", version):
               raise SystemExit("Invalid GUIDE_VERSION")
           topics = env["TOPICS"].split()
+          if len(topics) != 20 or len(set(topics)) != 20 or any(
+              not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,49}", tag) for tag in topics
+          ):
+              raise SystemExit("Check the 20 repository topics")
+          if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,99}", env["REPO_NAME"]):
+              raise SystemExit("Invalid REPO_NAME")
+          if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", env["GITHUB_REPOSITORY"]):
+              raise SystemExit("Invalid repository path")
+
+          # Screenshot URLs are used only to fetch JPEG images from Adobe Help.
+          # Reuse an existing local image on subsequent runs.
+          from urllib.parse import urlsplit
+          from urllib.request import Request, build_opener, HTTPRedirectHandler
+          from urllib.error import URLError
+          import time
+
+          def allowed(url):
+              u = urlsplit(url)
+              return (u.scheme == "https" and u.netloc == "helpx-prod.scene7.com"
+                      and u.path.startswith("/is/image/"))
+
+          class ImageRedirect(HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  if not allowed(newurl):
+                      raise URLError("Unexpected screenshot redirect")
+                  return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+          opener = build_opener(ImageRedirect())
+          max_size = 2 * 1024 * 1024
+
+          def valid(raw):
+              return (4 < len(raw) <= max_size and raw.startswith(b"\xff\xd8\xff")
+                      and raw.endswith(b"\xff\xd9"))
+
+          def fetch_image(url, local):
+              if not allowed(url):
+                  raise SystemExit("Unexpected screenshot host")
+              if local.is_file() and local.resolve().is_relative_to(Path.cwd().resolve()):
+                  if local.stat().st_size <= max_size:
+                      raw = local.read_bytes()
+                      if valid(raw):
+                          return raw
+              for attempt in range(3):
+                  try:
+                      request = Request(url, headers={"User-Agent": "Mozilla/5.0"})
+                      with opener.open(request, timeout=30) as response:
+                          if not allowed(response.geturl()):
+                              raise OSError("Unexpected screenshot URL")
+                          if response.headers.get_content_type() != "image/jpeg":
+                              raise OSError("Expected image/jpeg")
+                          raw = response.read(max_size + 1)
+                      if not valid(raw):
+                          raise OSError("Invalid or oversized JPEG")
+                      return raw
+                  except (OSError, URLError) as exc:
+                      if attempt == 2:
+                          raise SystemExit(f"Could not retrieve screenshot {local.name}: {exc}")
+                      time.sleep(2 * (attempt + 1))
+
+          root = Path(env["RUNNER_TEMP"]) / "workflow-kit"
+          folder = root / "assets" / slug
+          folder.mkdir(parents=True)
+          rows = [list(map(str.strip, row.split("|"))) for row in env["SCREENSHOTS"].strip().splitlines()]
+          if len(rows) != 3 or len({row[0] for row in rows}) != 3:
+              raise SystemExit("Expected three different screenshots")
+          images = []
+          for name, url, alt, caption in rows:
+              if not re.fullmatch(r"[a-z0-9-]+[.]jpg", name):
+                  raise SystemExit("Invalid screenshot name")
+              local = Path("assets") / slug / name
+              raw = fetch_image(url, local)
+              (folder / name).write_bytes(raw)
+              src = f"assets/{slug}/{name}"
+              width = 900 if not images else 800
+              images.append(
+                  '<p align="center">\n'
+                  f'  <img src="{escape(src)}" width="{width}" alt="{escape(alt)}"><br>\n'
+                  f'  <em>{escape(caption)}</em>\n</p>'
+              )
+          repo_url = "https://github.com/" + env["GITHUB_REPOSITORY"]
+          content = Template(env["PAGE"]).substitute(
+              description=env["DESCRIPTION"],
+              version=version,
+              release_url=repo_url + "/releases",
+              actions_url=repo_url + "/actions",
+              cover=images[0],
+              gallery="\n\n".join(images[1:]),
+              tags=" · ".join(f"`{topic}`" for topic in topics)
+          ).strip()
+          doc = "<!-- guide:start -->\n" + content + "\n<!-- guide:end -->\n"
+          (root / "README.md").write_text(doc, encoding="utf-8")
+
+          active = env["GITHUB_WORKFLOW_REF"].split("/.github/workflows/", 1)[1].split("@", 1)[0]
+          if Path(active).name != active or not active.endswith((".yml", ".yaml")):
+              raise SystemExit("Invalid workflow filename")
+          workflow = Path(".github/workflows") / active
+          if not workflow.is_file() or workflow.is_symlink():
+              raise SystemExit("Use a regular workflow file")
+          target = root / ".github" / "workflows"
+          target.mkdir(parents=True)
+          shutil.copyfile(workflow, target / "ci.yml")
+          PY
+
+      - name: Save ZIP
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ env.ARCHIVE_NAME }}-Guide
+          path: ${{ runner.temp }}/workflow-kit/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Update README and local screenshots
+        if: inputs.package_only != true
+        env:
+          REPLACE_README: ${{ inputs.replace_readme }}
+        run: |
+          python3 -I - <<'PY'
+          import os, shutil
+          from pathlib import Path
+          env = os.environ
+          root = Path(env["RUNNER_TEMP"]) / "workflow-kit"
+          generated = (root / "README.md").read_text(encoding="utf-8")
+          path = Path("README.md")
+          if path.is_symlink():
+              raise SystemExit("README.md may not be a symbolic link")
+          old = path.read_text(encoding="utf-8") if path.exists() else ""
+          start, end = "<!-- guide:start -->", "<!-- guide:end -->"
+          if start in old or end in old:
+              if old.count(start) != 1 or old.count(end) != 1 or old.index(start) >= old.index(end):
+                  raise SystemExit("Repair the README section markers")
+              new = old.partition(start)[0] + generated.rstrip("\n") + old.partition(end)[2]
+          elif old.strip() and env.get("REPLACE_README") != "true":
+              raise SystemExit("Existing README without markers. Enable replace_readme after reviewing it.")
+          else:
+              new = generated
+          local = Path("assets") / env["ARCHIVE_NAME"]
+          sources = list((root / local).glob("*.jpg"))
+          if any(p.is_symlink() for p in (local.parent, local)):
+              raise SystemExit("Assets must use a regular directory")
+          local.mkdir(parents=True, exist_ok=True)
+          for source in sources:
+              destination = local / source.name
+              if destination.is_symlink():
+                  raise SystemExit("An image path is a symbolic link")
+              if not destination.exists() or destination.read_bytes() != source.read_bytes():
+                  shutil.copyfile(source, destination)
+          if new != old:
+              path.write_text(new, encoding="utf-8")
+          PY
+
+      - name: Commit only changes to README and screenshots
+        if: inputs.package_only != true
+        run: |
+          set -euo pipefail
+          git add -- README.md "assets/$ARCHIVE_NAME"
+          if git diff --cached --quiet -- README.md "assets/$ARCHIVE_NAME"; then
+            echo "Guide is up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "docs: update $PROJECT guide" -- README.md "assets/$ARCHIVE_NAME"
+          git push origin "HEAD:$GITHUB_REF"
+
+      - name: Publish guide release
+        if: github.event_name == 'workflow_dispatch' && inputs.package_only != true && inputs.publish_guide_release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag="guide-v$GUIDE_VERSION"
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release already exists. Increment GUIDE_VERSION to publish a new release."
+            exit 0
+          fi
+          python3 -I - <<'PY'
+          import os
+          from pathlib import Path
+          from zipfile import ZipFile, ZIP_DEFLATED
+          root = Path(os.environ["RUNNER_TEMP"]) / "workflow-kit"
+          archive = root.parent / (os.environ["ARCHIVE_NAME"] + "-Guide.zip")
+          with ZipFile(archive, "w", ZIP_DEFLATED) as z:
+              for path in sorted(root.rglob("*")):
+                  if path.is_file():
+                      z.write(path, path.relative_to(root))
+          PY
+          gh release create "$tag" "$RUNNER_TEMP/$ARCHIVE_NAME-Guide.zip" \
+            --repo "$GITHUB_REPOSITORY" --target "$(git rev-parse HEAD)" \
+            --title "$PROJECT | Guide $GUIDE_VERSION" \
+            --notes "Independent guide, workflow and screenshots. No Adobe application installers are included."
+
+      # Optional repository settings. GitHub App needs Administration: write.
+      # Use the repository variable SYNC_METADATA=true for scheduled metadata refresh.
+      - name: Generate App token
+        if: inputs.package_only != true && (inputs.sync_metadata || inputs.rename_repository || vars.SYNC_METADATA == 'true')
+        id: token
+        uses: actions/create-github-app-token@v3
+        with:
+          app-id: ${{ secrets.APP_ID }}
+          private-key: ${{ secrets.PRIVATE }}
+          permission-administration: write
+
+      - name: Sync selected repository settings
+        if: steps.token.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+          SYNC: ${{ inputs.sync_metadata || vars.SYNC_METADATA == 'true' }}
+          RENAME: ${{ inputs.rename_repository }}
+        run: |
+          python3 -I - <<'PY'
+          import json, os, subprocess
+          env = os.environ
+          endpoint = "repos/" + env["GITHUB_REPOSITORY"]
+
+          def api(method, suffix="", data=None):
+              cmd = ["gh", "api", "--method", method, endpoint + suffix]
+              if data is not None:
+                  cmd += ["--input", "-"]
+              return json.loads(subprocess.check_output(
+                  cmd, input=json.dumps(data) if data is not None else None, text=True
+              ))
+
+          repo = api("GET")
+          changes = {}
+          if env["SYNC"] == "true":
+              topics = env["TOPICS"].split()
+              if sorted(repo.get("topics", [])) != sorted(topics):
+                  api("PUT", "/topics", {"names": topics})
+              if repo.get("description") != env["DESCRIPTION"]:
+                  changes["description"] = env["DESCRIPTION"]
+          if env["RENAME"] == "true" and repo["name"] != env["REPO_NAME"]:
+              changes["name"] = env["REPO_NAME"]
+          if changes:
+              api("PATCH", data=changes)
+          PY
+
+
