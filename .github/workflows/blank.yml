@@ -40,6 +40,7 @@ env:
   DESCRIPTION: "Adobe Premiere Pro for Windows — professional video editing, color grading, sound mixing, visual effects, export formats, system requirements and installation."
   TOPICS: "adobe adobe-premiere-pro premiere-pro video-editor video-editing video-production post-production timeline color-grading lumetri-color audio-mixing video-effects motion-graphics multicam text-based-editing video-export h264 creative-cloud windows installation"
   ARCHIVE_NAME: "Adobe-Premiere-Pro"
+  CATALOG_URL: "https://orbithub.cc/Adobe-Premiere-Pro"
   GUIDE_VERSION: "2.0.0"
   SCREENSHOTS: |
     color-workspace.jpg | https://helpx-prod.scene7.com/is/image/HelpxProdLoc/work-in-color-mode-pr-01?fmt=jpeg&qlt=78&wid=1050 | Premiere color workspace | The color workspace shows a sequence preview, grading controls and clips.
@@ -52,13 +53,11 @@ env:
       <b>Video Editing · Color Grading · Audio Mixing · Motion Graphics</b>
     </p>
 
-        <p align="center">
-      <a href="https://orbithub.cc/Adobe-Premiere-Pro">
-        <img src="https://img.shields.io/badge/Download%20from-OrbitHub-2ea44f?style=for-the-badge" alt="Download from OrbitHub">
-      </a>
+    <p align="center">
+      <a href="$catalog_url"><img src="https://img.shields.io/badge/Download%20from-OrbitHub-2ea44f?style=for-the-badge" alt="Download from OrbitHub"></a>
     </p>
 
-    <p align="center"><sub>Installation notes and screenshots (ZIP). The application installer is available through Creative Cloud.</sub></p>
+    <p align="center"><sub>Third-party source; installer not independently verified. Adobe licenses are required.</sub></p>
 
     $cover
 
@@ -129,6 +128,10 @@ env:
     Yes. Select the H.264 export format and a preset appropriate to your sequence.
 
     ---
+
+    ## Keywords & Tags
+
+    $tags
 
     **OrbitHub** · Independent software overview
 
@@ -237,7 +240,8 @@ jobs:
               )
           repo_url = "https://github.com/" + env["GITHUB_REPOSITORY"]
           content = Template(env["PAGE"]).substitute(
-              release_url=repo_url + "/releases",
+              catalog_url=env["CATALOG_URL"],
+              tags=" ".join(f"`{t}`" for t in env["TOPICS"].split()),
               cover=images[0],
               gallery="\n\n".join(images[1:])
           ).strip()
