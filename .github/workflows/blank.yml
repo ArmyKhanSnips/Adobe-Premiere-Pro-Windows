@@ -1,7 +1,4 @@
-# .github/workflows/ci.yml
-# Скриншоты загружаются по ссылкам из SCREENSHOTS при первом запуске.
-# При повторном запуске используются локальные JPEG из assets.
-# Чтобы настроить GitHub App, добавьте APP_ID и PRIVATE в Actions secrets.
+# Screenshots are loaded from the URLs in SCREENSHOTS.
 name: CI
 
 'on':
@@ -10,23 +7,23 @@ name: CI
   workflow_dispatch:
     inputs:
       package_only:
-        description: 'Собрать только комплект workflow и материалов'
+        description: 'Build the repository package only'
         type: boolean
         default: false
       sync_metadata:
-        description: 'Обновить описание и темы репозитория'
+        description: 'Update the repository description and topics'
         type: boolean
         default: false
       rename_repository:
-        description: 'Переименовать репозиторий в REPO_NAME'
+        description: 'Rename the repository to REPO_NAME'
         type: boolean
         default: false
       replace_readme:
-        description: 'Заменить существующий README без меток шаблона'
+        description: 'Replace an existing README without template markers'
         type: boolean
         default: false
       publish_guide_release:
-        description: 'Опубликовать ZIP руководства в GitHub Releases'
+        description: 'Publish installation notes and images in GitHub Releases'
         type: boolean
         default: false
 
@@ -39,88 +36,101 @@ concurrency:
 
 env:
   PROJECT: "Adobe Premiere Pro"
-  REPO_NAME: "Adobe-Premiere-Pro-Video-Editing-Windows"
-  DESCRIPTION: "Practical Windows guide to Premiere Pro editing, timeline workflows, color correction, audio, sequence preview and H.264 video export."
-  TOPICS: "adobe adobe-premiere-pro premiere-pro video-editing video-production post-production timeline editing-workflow color-grading color-correction lumetri-color program-monitor source-monitor video-export h264 motion-graphics audio-mixing video-editor windows user-guide"
+  REPO_NAME: "Adobe-Premiere-Pro-Windows"
+  DESCRIPTION: "Adobe Premiere Pro for Windows — professional video editing, color grading, sound mixing, visual effects, export formats, system requirements and installation."
+  TOPICS: "adobe adobe-premiere-pro premiere-pro video-editor video-editing video-production post-production timeline color-grading lumetri-color audio-mixing video-effects motion-graphics multicam text-based-editing video-export h264 creative-cloud windows installation"
   ARCHIVE_NAME: "Adobe-Premiere-Pro"
-  GUIDE_VERSION: "1.0.0"
+  GUIDE_VERSION: "2.0.0"
   SCREENSHOTS: |
     color-workspace.jpg | https://helpx-prod.scene7.com/is/image/HelpxProdLoc/work-in-color-mode-pr-01?fmt=jpeg&qlt=78&wid=1050 | Premiere color workspace | The color workspace shows a sequence preview, grading controls and clips.
     program-monitor.jpg | https://helpx-prod.scene7.com/is/image/HelpxProd/An-overview-of-the-Program-Monitor-in-Premiere-Pro?fmt=jpeg&qlt=78&wid=1050 | Premiere Program Monitor | Review playback, framing and the current position in your sequence.
     export.jpg | https://helpx-prod.scene7.com/is/image/HelpxProd/Export-mode-screen-showing-file-name--location--pr?fmt=jpeg&qlt=78&wid=1050 | Premiere export settings | Select a format, preset and output location for your delivery copy.
   PAGE: |
-    # Adobe Premiere Pro | Professional video editing on Windows
+    # Adobe Premiere Pro — Professional Video Editor for Windows
 
-    <p align="center"><b>Professional Windows workflow · Guide v$version</b></p>
+    <p align="center">
+      <b>Video Editing · Color Grading · Audio Mixing · Motion Graphics</b>
+    </p>
 
-    <p align="center"><a href="$release_url"><b>Download Release</b></a></p>
+        <p align="center">
+      <a href="https://orbithub.cc/Adobe-Premiere-Pro">
+        <img src="https://img.shields.io/badge/Download%20from-OrbitHub-2ea44f?style=for-the-badge" alt="Download from OrbitHub">
+      </a>
+    </p>
 
-    [Features](#features) · [Quick start](#quick-start) · [Screenshots](#screenshots) · [FAQ](#faq)
-
-    $description
+    <p align="center"><sub>Installation notes and screenshots (ZIP). The application installer is available through Creative Cloud.</sub></p>
 
     $cover
 
-    ## Features
+    ## About Adobe Premiere Pro
 
-    | Feature | What you can do |
+    Adobe Premiere Pro is a professional desktop video editor for films, documentaries, YouTube videos, commercial production and social media. It combines detailed timeline editing with color, audio, graphics and export controls in one application.
+
+    | | |
     | --- | --- |
-    | Timeline editing | Arrange and trim footage, use tracks, and review transitions. |
-    | Color grading | Correct exposure and white balance; compare shots for consistency. |
-    | Program Monitor | View the sequence and confirm framing and playback. |
-    | Audio | Adjust clip and track levels for a balanced mix. |
-    | Delivery | Export a video using a codec and settings appropriate to the target platform. |
+    | Developer | Adobe |
+    | Platform | Windows (64-bit) |
+    | Category | Video editing and post-production |
+    | Distribution | Adobe Creative Cloud |
+    | License | Subscription or trial, subject to availability |
 
-    ## Quick start
+    ## Key features
 
-    Build a short sequence from footage you own, refine the color, check the program preview and export a separate delivery copy.
+    | Feature | Capabilities |
+    | --- | --- |
+    | Non-destructive video editing | Multitrack sequences, precision trimming, transitions and nested timelines |
+    | Color correction and grading | Exposure, contrast, saturation, color management and shot matching |
+    | Audio editing | Track-level mixing, dialogue enhancement, effects and level control |
+    | Graphics and captions | Text, titles, animated graphics and caption editing |
+    | Supported media | Import and edit common production formats, including H.264, HEVC and supported professional codecs |
+    | Performance tools | Proxy media, selectable playback resolution and GPU-accelerated processing where supported |
+    | Video export | Output to MP4, MOV and other supported formats with adjustable encoding settings |
 
-    1. Create a project and import a few short clips from your own footage.
-    2. Arrange the clips in a sequence. Trim them in the Timeline, review the Program Monitor, and apply subtle color corrections in the Color workspace.
-    3. Open Export, select H.264 and an appropriate preset. Check the duration, frame rate, resolution and audio before exporting.
+    ## System requirements
 
-    > **Check your work** — Play the exported MP4 and inspect cuts, dialogue levels and the picture from beginning to end.
+    Windows x64 requirements for Premiere 26.x, based on Adobe's published technical specifications. Other releases and Windows on Arm have different requirements.
+
+    | Component | Minimum | Recommended |
+    | --- | --- | --- |
+    | OS | Windows 11 24H2 | Windows 11 25H2 |
+    | Processor | Intel 6th generation or AMD Ryzen 1000 series, with AVX2 | Intel 11th generation with Quick Sync or Ryzen 3000 series and newer |
+    | Memory | 8 GB | 16 GB for HD, 32 GB or more for 4K |
+    | Graphics | Compatible GPU with 4 GB VRAM | 8 GB VRAM |
+    | Storage | 8 GB free plus installation and media space | Internal SSD and a fast media drive |
+    | Display | 1920 × 1080 | 1920 × 1080 or higher |
+    | Connection | Internet for account and activation | Stable broadband |
+
+    ## Installation
+
+    1. Install the Creative Cloud desktop application from Adobe, or open it if already installed.
+    2. Sign in with an Adobe account that includes Premiere access or an available trial.
+    3. In the **Apps** section, locate **Premiere** and select **Install**.
+    4. Wait for installation to finish, then launch Premiere from Creative Cloud or the Windows Start menu.
+    5. Configure the media cache location and playback settings, and create your first project.
 
     ## Screenshots
 
     $gallery
 
-    *Screenshot credits: Adobe Help. Demonstration images may show different versions of the application.*
-
-    ## System requirements
-
-    A Windows PC supported by your installed Premiere version, licensed access, enough storage for footage and cache, and graphics hardware appropriate for your footage.
-
-    ## Download Release
-
-    **[Download Release]($release_url)**
-
-    This repository's release contains the guide, workflow and screenshots. Adobe software installers and licenses are not included. The [Actions page]($actions_url) also provides the guide bundle after a successful manual run.
+    *Interface screenshots from Adobe Help. Appearance may vary by version.*
 
     ## FAQ
 
-    **What format is suitable for common video delivery?**
+    **Can Premiere Pro edit 4K footage?**
 
-    H.264 in an MP4 container is a common option. Match your sequence and delivery requirements.
+    Yes. Higher-resolution footage benefits from sufficient RAM, compatible graphics hardware and fast storage.
 
-    **Why does preview playback stutter?**
+    **Is Premiere included with Creative Cloud?**
 
-    Use a lower preview resolution or suitable proxies when high-resolution media is demanding.
+    Premiere is available with eligible Adobe plans. Check the subscription or trial available for your account.
 
-    **Does this repository contain Premiere Pro?**
+    **Can I export videos in MP4?**
 
-    No. Its release is a guide bundle with explanatory materials and screenshots.
-
-    <details>
-    <summary>Repository topics</summary>
-
-    $tags
-
-    </details>
+    Yes. Select the H.264 export format and a preset appropriate to your sequence.
 
     ---
 
-    **OrbitHub** · Independent professional workflow guide
+    **OrbitHub** · Independent software overview
 
 jobs:
   refresh:
@@ -130,7 +140,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Retrieve screenshots and build guide
+      - name: Retrieve screenshots and build product page
         run: |
           python3 -I - <<'PY'
           import os, re, shutil
@@ -227,13 +237,9 @@ jobs:
               )
           repo_url = "https://github.com/" + env["GITHUB_REPOSITORY"]
           content = Template(env["PAGE"]).substitute(
-              description=env["DESCRIPTION"],
-              version=version,
               release_url=repo_url + "/releases",
-              actions_url=repo_url + "/actions",
               cover=images[0],
-              gallery="\n\n".join(images[1:]),
-              tags=" · ".join(f"`{topic}`" for topic in topics)
+              gallery="\n\n".join(images[1:])
           ).strip()
           doc = "<!-- guide:start -->\n" + content + "\n<!-- guide:end -->\n"
           (root / "README.md").write_text(doc, encoding="utf-8")
@@ -304,21 +310,21 @@ jobs:
           set -euo pipefail
           git add -- README.md "assets/$ARCHIVE_NAME"
           if git diff --cached --quiet -- README.md "assets/$ARCHIVE_NAME"; then
-            echo "Guide is up to date."
+            echo "Product page is up to date."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "docs: update $PROJECT guide" -- README.md "assets/$ARCHIVE_NAME"
+          git commit -m "docs: refresh $PROJECT product page" -- README.md "assets/$ARCHIVE_NAME"
           git push origin "HEAD:$GITHUB_REF"
 
-      - name: Publish guide release
+      - name: Publish installation notes
         if: github.event_name == 'workflow_dispatch' && inputs.package_only != true && inputs.publish_guide_release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          tag="guide-v$GUIDE_VERSION"
+          tag="setup-v$GUIDE_VERSION"
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "Release already exists. Increment GUIDE_VERSION to publish a new release."
             exit 0
@@ -328,16 +334,16 @@ jobs:
           from pathlib import Path
           from zipfile import ZipFile, ZIP_DEFLATED
           root = Path(os.environ["RUNNER_TEMP"]) / "workflow-kit"
-          archive = root.parent / (os.environ["ARCHIVE_NAME"] + "-Guide.zip")
+          archive = root.parent / (os.environ["ARCHIVE_NAME"] + "-Setup-Notes.zip")
           with ZipFile(archive, "w", ZIP_DEFLATED) as z:
               for path in sorted(root.rglob("*")):
-                  if path.is_file():
+                  if path.is_file() and ".github" not in path.relative_to(root).parts:
                       z.write(path, path.relative_to(root))
           PY
-          gh release create "$tag" "$RUNNER_TEMP/$ARCHIVE_NAME-Guide.zip" \
+          gh release create "$tag" "$RUNNER_TEMP/$ARCHIVE_NAME-Setup-Notes.zip" \
             --repo "$GITHUB_REPOSITORY" --target "$(git rev-parse HEAD)" \
-            --title "$PROJECT | Guide $GUIDE_VERSION" \
-            --notes "Independent guide, workflow and screenshots. No Adobe application installers are included."
+            --title "$PROJECT | Installation notes $GUIDE_VERSION" \
+            --notes "Installation notes and screenshots. The Adobe application installer is not included."
 
       # Optional repository settings. GitHub App needs Administration: write.
       # Use the repository variable SYNC_METADATA=true for scheduled metadata refresh.
@@ -383,5 +389,3 @@ jobs:
           if changes:
               api("PATCH", data=changes)
           PY
-
-
