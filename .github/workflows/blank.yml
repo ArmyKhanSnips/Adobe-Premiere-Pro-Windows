@@ -1,0 +1,74 @@
+
+    Build a short sequence from footage you own, refine the color, check the program preview and export a separate delivery copy.
+
+    1. Create a project and import a few short clips from your own footage.
+    2. Arrange the clips in a sequence. Trim them in the Timeline, review the Program Monitor, and apply subtle color corrections in the Color workspace.
+    3. Open Export, select H.264 and an appropriate preset. Check the duration, frame rate, resolution and audio before exporting.
+
+    > **Check your work** — Play the exported MP4 and inspect cuts, dialogue levels and the picture from beginning to end.
+
+    ## Screenshots
+
+    $gallery
+
+    *Screenshot credits: Adobe Help. Demonstration images may show different versions of the application.*
+
+    ## System requirements
+
+    A Windows PC supported by your installed Premiere version, licensed access, enough storage for footage and cache, and graphics hardware appropriate for your footage.
+
+    ## Download Release
+
+    **[Download Release]($release_url)**
+
+    This repository's release contains the guide, workflow and screenshots. Adobe software installers and licenses are not included. The [Actions page]($actions_url) also provides the guide bundle after a successful manual run.
+
+    ## FAQ
+
+    **What format is suitable for common video delivery?**
+
+    H.264 in an MP4 container is a common option. Match your sequence and delivery requirements.
+
+    **Why does preview playback stutter?**
+
+    Use a lower preview resolution or suitable proxies when high-resolution media is demanding.
+
+    **Does this repository contain Premiere Pro?**
+
+    No. Its release is a guide bundle with explanatory materials and screenshots.
+
+    <details>
+    <summary>Repository topics</summary>
+
+    $tags
+
+    </details>
+
+    ---
+
+    **OrbitHub** · Independent professional workflow guide
+
+jobs:
+  refresh:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Restore embedded screenshots and build guide
+        run: |
+          python3 -I - <<'PY'
+          import base64, hashlib, os, re, shutil
+          from html import escape
+          from pathlib import Path
+          from string import Template
+
+          env = os.environ
+          slug = env["ARCHIVE_NAME"]
+          version = env["GUIDE_VERSION"]
+          if not re.fullmatch(r"[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*", slug):
+              raise SystemExit("Invalid ARCHIVE_NAME")
+          if not re.fullmatch(r"[0-9]+[.][0-9]+[.][0-9]+", version):
+              raise SystemExit("Invalid GUIDE_VERSION")
+          topics = env["TOPICS"].split()
