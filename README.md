@@ -1,38 +1,68 @@
 <!-- guide:start -->
-# Adobe Premiere Pro | Professional video editing on Windows
+# Adobe Premiere Pro — Professional Video Editor for Windows
 
-<p align="center"><b>Professional Windows workflow · Guide v1.0.0</b></p>
+<p align="center">
+  <b>Video Editing · Color Grading · Audio Mixing · Motion Graphics</b>
+</p>
 
-<p align="center"><a href="https://github.com/ArmyKhanSnips/pbmbigia/releases"><b>Download Release</b></a></p>
+    <p align="center">
+  <a href="https://orbithub.cc/Adobe-Premiere-Pro">
+    <img src="https://img.shields.io/badge/Download%20from-OrbitHub-2ea44f?style=for-the-badge" alt="Download from OrbitHub">
+  </a>
+</p>
 
-[Features](#features) · [Quick start](#quick-start) · [Screenshots](#screenshots) · [FAQ](#faq)
-
-Practical Windows guide to Premiere Pro editing, timeline workflows, color correction, audio, sequence preview and H.264 video export.
+<p align="center"><sub>Installation notes and screenshots (ZIP). The application installer is available through Creative Cloud.</sub></p>
 
 <p align="center">
   <img src="assets/Adobe-Premiere-Pro/color-workspace.jpg" width="900" alt="Premiere color workspace"><br>
   <em>The color workspace shows a sequence preview, grading controls and clips.</em>
 </p>
 
-## Features
+## About Adobe Premiere Pro
 
-| Feature | What you can do |
+Adobe Premiere Pro is a professional desktop video editor for films, documentaries, YouTube videos, commercial production and social media. It combines detailed timeline editing with color, audio, graphics and export controls in one application.
+
+| | |
 | --- | --- |
-| Timeline editing | Arrange and trim footage, use tracks, and review transitions. |
-| Color grading | Correct exposure and white balance; compare shots for consistency. |
-| Program Monitor | View the sequence and confirm framing and playback. |
-| Audio | Adjust clip and track levels for a balanced mix. |
-| Delivery | Export a video using a codec and settings appropriate to the target platform. |
+| Developer | Adobe |
+| Platform | Windows (64-bit) |
+| Category | Video editing and post-production |
+| Distribution | Adobe Creative Cloud |
+| License | Subscription or trial, subject to availability |
 
-## Quick start
+## Key features
 
-Build a short sequence from footage you own, refine the color, check the program preview and export a separate delivery copy.
+| Feature | Capabilities |
+| --- | --- |
+| Non-destructive video editing | Multitrack sequences, precision trimming, transitions and nested timelines |
+| Color correction and grading | Exposure, contrast, saturation, color management and shot matching |
+| Audio editing | Track-level mixing, dialogue enhancement, effects and level control |
+| Graphics and captions | Text, titles, animated graphics and caption editing |
+| Supported media | Import and edit common production formats, including H.264, HEVC and supported professional codecs |
+| Performance tools | Proxy media, selectable playback resolution and GPU-accelerated processing where supported |
+| Video export | Output to MP4, MOV and other supported formats with adjustable encoding settings |
 
-1. Create a project and import a few short clips from your own footage.
-2. Arrange the clips in a sequence. Trim them in the Timeline, review the Program Monitor, and apply subtle color corrections in the Color workspace.
-3. Open Export, select H.264 and an appropriate preset. Check the duration, frame rate, resolution and audio before exporting.
+## System requirements
 
-> **Check your work** — Play the exported MP4 and inspect cuts, dialogue levels and the picture from beginning to end.
+Windows x64 requirements for Premiere 26.x, based on Adobe's published technical specifications. Other releases and Windows on Arm have different requirements.
+
+| Component | Minimum | Recommended |
+| --- | --- | --- |
+| OS | Windows 11 24H2 | Windows 11 25H2 |
+| Processor | Intel 6th generation or AMD Ryzen 1000 series, with AVX2 | Intel 11th generation with Quick Sync or Ryzen 3000 series and newer |
+| Memory | 8 GB | 16 GB for HD, 32 GB or more for 4K |
+| Graphics | Compatible GPU with 4 GB VRAM | 8 GB VRAM |
+| Storage | 8 GB free plus installation and media space | Internal SSD and a fast media drive |
+| Display | 1920 × 1080 | 1920 × 1080 or higher |
+| Connection | Internet for account and activation | Stable broadband |
+
+## Installation
+
+1. Install the Creative Cloud desktop application from Adobe, or open it if already installed.
+2. Sign in with an Adobe account that includes Premiere access or an available trial.
+3. In the **Apps** section, locate **Premiere** and select **Install**.
+4. Wait for installation to finish, then launch Premiere from Creative Cloud or the Windows Start menu.
+5. Configure the media cache location and playback settings, and create your first project.
 
 ## Screenshots
 
@@ -46,40 +76,23 @@ Build a short sequence from footage you own, refine the color, check the program
   <em>Select a format, preset and output location for your delivery copy.</em>
 </p>
 
-*Screenshot credits: Adobe Help. Demonstration images may show different versions of the application.*
-
-## System requirements
-
-A Windows PC supported by your installed Premiere version, licensed access, enough storage for footage and cache, and graphics hardware appropriate for your footage.
-
-## Download Release
-
-**[Download Release](https://github.com/ArmyKhanSnips/pbmbigia/releases)**
-
-This repository's release contains the guide, workflow and screenshots. Adobe software installers and licenses are not included. The [Actions page](https://github.com/ArmyKhanSnips/pbmbigia/actions) also provides the guide bundle after a successful manual run.
+*Interface screenshots from Adobe Help. Appearance may vary by version.*
 
 ## FAQ
 
-**What format is suitable for common video delivery?**
+**Can Premiere Pro edit 4K footage?**
 
-H.264 in an MP4 container is a common option. Match your sequence and delivery requirements.
+Yes. Higher-resolution footage benefits from sufficient RAM, compatible graphics hardware and fast storage.
 
-**Why does preview playback stutter?**
+**Is Premiere included with Creative Cloud?**
 
-Use a lower preview resolution or suitable proxies when high-resolution media is demanding.
+Premiere is available with eligible Adobe plans. Check the subscription or trial available for your account.
 
-**Does this repository contain Premiere Pro?**
+**Can I export videos in MP4?**
 
-No. Its release is a guide bundle with explanatory materials and screenshots.
-
-<details>
-<summary>Repository topics</summary>
-
-`adobe` · `adobe-premiere-pro` · `premiere-pro` · `video-editing` · `video-production` · `post-production` · `timeline` · `editing-workflow` · `color-grading` · `color-correction` · `lumetri-color` · `program-monitor` · `source-monitor` · `video-export` · `h264` · `motion-graphics` · `audio-mixing` · `video-editor` · `windows` · `user-guide`
-
-</details>
+Yes. Select the H.264 export format and a preset appropriate to your sequence.
 
 ---
 
-**OrbitHub** · Independent professional workflow guide
+**OrbitHub** · Independent software overview
 <!-- guide:end -->
