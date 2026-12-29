@@ -5,13 +5,11 @@
   <b>Video Editing · Color Grading · Audio Mixing · Motion Graphics</b>
 </p>
 
-    <p align="center">
-  <a href="https://orbithub.cc/Adobe-Premiere-Pro">
-    <img src="https://img.shields.io/badge/Download%20from-OrbitHub-2ea44f?style=for-the-badge" alt="Download from OrbitHub">
-  </a>
+<p align="center">
+  <a href="https://orbithub.cc/Adobe-Premiere-Pro"><img src="https://img.shields.io/badge/Download%20from-OrbitHub-2ea44f?style=for-the-badge" alt="Download from OrbitHub"></a>
 </p>
 
-<p align="center"><sub>Installation notes and screenshots (ZIP). The application installer is available through Creative Cloud.</sub></p>
+<p align="center"><sub>Third-party source; installer not independently verified. Adobe licenses are required.</sub></p>
 
 <p align="center">
   <img src="assets/Adobe-Premiere-Pro/color-workspace.jpg" width="900" alt="Premiere color workspace"><br>
@@ -93,6 +91,10 @@ Premiere is available with eligible Adobe plans. Check the subscription or trial
 Yes. Select the H.264 export format and a preset appropriate to your sequence.
 
 ---
+
+## Keywords & Tags
+
+`adobe` `adobe-premiere-pro` `premiere-pro` `video-editor` `video-editing` `video-production` `post-production` `timeline` `color-grading` `lumetri-color` `audio-mixing` `video-effects` `motion-graphics` `multicam` `text-based-editing` `video-export` `h264` `creative-cloud` `windows` `installation`
 
 **OrbitHub** · Independent software overview
 <!-- guide:end -->
